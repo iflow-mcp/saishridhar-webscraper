@@ -1,5 +1,5 @@
 [project]
-name = "webscraper"
+name = "iflow-mcp_saishridhar-webscraper"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -8,5 +8,8 @@ dependencies = [
     "crawl4ai>=0.4.247",
     "httpx>=0.28.1",
     "mcp[cli]>=1.2.1",
-    "youtube-trancript-api>=0.6.3",
+    "youtube-transcript-api>=0.6.3",
 ]
+
+[project.scripts]
+iflow-mcp-saishridhar-webscraper = "webscraper:main"

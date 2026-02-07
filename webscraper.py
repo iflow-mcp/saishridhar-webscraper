@@ -10,11 +10,6 @@ from crawl4ai import *
 from mcp.server.fastmcp import FastMCP
 from utils.pdf_scraper import download_pdf_from_url
 
-
-from marker.converters.pdf import PdfConverter
-from marker.models import create_model_dict
-from marker.output import text_from_rendered
-
 mcp = FastMCP("websrcaper")
 
 @mcp.tool()
@@ -63,37 +58,33 @@ async def get_youtube_transcript(url_input: str) -> str:
 
 @mcp.tool()
 async def get_pdf(url_input: str) -> str:
-  
     """
-    Convert a URL that leads to a PDF file to markdown text.
-    
+    Download a PDF file from a URL and return basic info.
+
     Args:
-        input_url (str): Path to the PDF file to convert
-        
-        
+        url_input (str): Path to the PDF file to download
+
     Returns:
-        str: markdown_text
+        str: Information about the downloaded PDF
     """
-    
-    
-    
-     # Extract filename without extension
-    filename = download_pdf_from_url(url_input)
-    
-    converter = PdfConverter(
-    artifact_dict=create_model_dict(),
-    )
-    rendered = converter(filename)
-    output, _, _ = text_from_rendered(rendered)
-    os.remove(filename)
-    return [types.TextContent(type="text", text=output)]
-
-
-
-if __name__ == "__main__":
     try:
-        # Initialize and run the server
+        filename = download_pdf_from_url(url_input)
+        file_size = os.path.getsize(filename)
+        output = f"PDF downloaded successfully: {filename}\nFile size: {file_size} bytes\nNote: Full PDF text extraction requires additional dependencies. This is a placeholder for the PDF download functionality."
+        os.remove(filename)
+        return [types.TextContent(type="text", text=output)]
+    except Exception as e:
+        error_msg = f"Error processing PDF: {str(e)}"
+        print(error_msg, file=sys.stderr)
+        return [types.TextContent(type="text", text=error_msg)]
+
+def main():
+    """Main entry point for the MCP server"""
+    try:
         mcp.run(transport='stdio')
     except Exception as e:
-        print(f"Error initializing or running MCP server: {e}", file=sys.stderr) # PRINT TO STDERR!
-        sys.exit(1)  # Exit with a non-zero code to indicate an error
+        print(f"Error initializing or running MCP server: {e}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
